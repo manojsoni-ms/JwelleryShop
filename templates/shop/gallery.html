@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gallery & Lookbook — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+  {# Page header #}
+  <div class="text-center mb-12 reveal-on-scroll">
+    <p class="text-gold-500 text-sm tracking-widest uppercase font-medium mb-2">{{ t.gallery_label }}</p>
+    <h1 class="font-serif text-4xl font-bold text-gray-900 dark:text-white">{{ t.gallery_title }}</h1>
+    <div class="gold-divider mt-4 mb-4"></div>
+    <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
+      {{ t.gallery_desc }}
+    </p>
+  </div>
+
+  {# Type filter tabs #}
+  <div class="flex flex-wrap justify-center gap-3 mb-10">
+    <a href="{% url 'gallery' %}"
+       class="gallery-tab {% if not active_type %}gallery-tab-active{% endif %}">
+      {{ t.common_all }}
+    </a>
+    {% for key, label in type_choices %}
+      <a href="{% url 'gallery' %}?type={{ key }}"
+         class="gallery-tab {% if active_type == key %}gallery-tab-active{% endif %}">
+        {{ label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {# Masonry-style grid #}
+  {% if gallery_items %}
+    <div class="columns-2 sm:columns-3 lg:columns-4 gap-4 space-y-4" id="gallery-grid">
+      {% for item in gallery_items %}
+        <div class="break-inside-avoid group cursor-pointer relative overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 reveal-on-scroll"
+             onclick="openLightbox('{{ item.image_url }}', '{{ item.display_title|escapejs }}')"
+             style="animation-delay: {{ forloop.counter0 }}00ms">
+          <img
+            src="{{ item.image_url }}"
+            alt="{{ item.title|default:'Gallery image' }}"
+            loading="lazy"
+            class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          {# Hover overlay #}
+          <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+            {% if item.display_title %}
+              <p class="text-white text-sm font-medium">{{ item.display_title }}</p>
+            {% endif %}
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div class="w-10 h-10 rounded-full bg-white/20 border border-white/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          {# Type badge #}
+          <div class="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity">
+            <span class="px-2 py-0.5 bg-gold-500 text-white text-xs rounded-full font-medium">{{ item.get_type_display }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-24">
+      <div class="text-6xl mb-4">🖼️</div>
+      <h3 class="font-serif text-xl text-gray-500 dark:text-gray-400">No gallery images yet</h3>
+      <p class="text-sm text-gray-400 mt-2">Check back soon for beautiful jewellery photography</p>
+    </div>
+  {% endif %}
+
+</div>
+
+{# ── Lightbox Modal ──────────────────────────────────────────────────── #}
+<div id="lightbox" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+  <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white/70 hover:text-white w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-xl transition-colors z-10">
+    ✕
+  </button>
+  <button onclick="lightboxPrev()" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition-colors z-10">
+    ←
+  </button>
+  <button onclick="lightboxNext()" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition-colors z-10">
+    →
+  </button>
+
+  <div class="max-w-4xl max-h-[85vh] w-full flex flex-col items-center gap-3">
+    <img id="lightbox-image" src="" alt="" class="max-h-[75vh] max-w-full rounded-xl object-contain" />
+    <p id="lightbox-caption" class="text-white/70 text-sm text-center"></p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const galleryItems = [
+    {% for item in gallery_items %}
+      { src: "{{ item.image_url }}", title: "{{ item.display_title|escapejs }}" },
+    {% endfor %}
+  ];
+  let lightboxIndex = 0;
+
+  function openLightbox(src, title) {
+    lightboxIndex = galleryItems.findIndex(i => i.src === src);
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lightbox-image').src = src;
+    document.getElementById('lightbox-caption').textContent = title || '';
+    lb.classList.remove('hidden');
+    lb.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    const lb = document.getElementById('lightbox');
+    lb.classList.add('hidden');
+    lb.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  function lightboxNext() {
+    lightboxIndex = (lightboxIndex + 1) % galleryItems.length;
+    updateLightbox();
+  }
+
+  function lightboxPrev() {
+    lightboxIndex = (lightboxIndex - 1 + galleryItems.length) % galleryItems.length;
+    updateLightbox();
+  }
+
+  function updateLightbox() {
+    const item = galleryItems[lightboxIndex];
+    document.getElementById('lightbox-image').src = item.src;
+    document.getElementById('lightbox-caption').textContent = item.title || '';
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('lightbox');
+    if (!lb.classList.contains('hidden')) {
+      if (e.key === 'ArrowRight') lightboxNext();
+      if (e.key === 'ArrowLeft') lightboxPrev();
+      if (e.key === 'Escape') closeLightbox();
+    }
+  });
+</script>
+{% endblock %}

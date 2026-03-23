@@ -1,0 +1,82 @@
+{# Reusable product card partial. Usage: {% include "shop/partials/product_card.html" with product=product %} #}
+<div class="product-card group relative bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 hover:shadow-gold hover:border-gold-200 dark:hover:border-gold-700 transition-all duration-300 hover:-translate-y-1"
+     data-category="{{ product.category.slug }}"
+     data-metal="{{ product.metal.slug }}"
+     data-occasion="{{ product.occasion }}">
+
+  {# Product image #}
+  <div class="relative overflow-hidden aspect-square bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900">
+    {% if product.image_url %}
+      <img
+        src="{{ product.image_url }}"
+        alt="{{ product.name }}"
+        loading="lazy"
+        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+      />
+    {% else %}
+      <div class="w-full h-full flex items-center justify-center">
+        <span class="text-6xl opacity-30">
+          {{ product.category.icon|default:"💍" }}
+        </span>
+      </div>
+    {% endif %}
+
+    {# Overlay on hover #}
+    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3">
+      <button
+        onclick="openQuickView('{{ product.slug }}')"
+        class="px-4 py-2 bg-white rounded-xl text-gray-900 text-sm font-semibold hover:bg-gold-50 transition-colors shadow-lg">
+        {{ t.common_quick_view }}
+      </button>
+    </div>
+
+    {# Metal badge #}
+    {% if product.metal %}
+      <div class="absolute top-3 left-3">
+        <span class="px-2 py-0.5 rounded-full text-xs font-semibold text-white shadow"
+              style="background-color: {{ product.metal.color_hex }};">
+          {{ product.metal.name }}
+        </span>
+      </div>
+    {% endif %}
+
+    {# Featured badge #}
+    {% if product.is_featured %}
+      <div class="absolute top-3 right-10">
+        <span class="px-2 py-0.5 bg-gold-500 text-white rounded-full text-xs font-semibold">{{ t.common_featured }}</span>
+      </div>
+    {% endif %}
+
+    {# Wishlist button #}
+    <button
+      onclick="toggleWishlist(event, '{{ product.pk }}', '{{ product.name|escapejs }}', '{{ product.image_url }}', '{{ product.formatted_price }}')"
+      class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-gray-800/90 flex items-center justify-center shadow hover:scale-110 transition-transform"
+      data-product-id="{{ product.pk }}"
+      title="{{ t.common_add_wishlist }}">
+      <svg class="wishlist-icon w-4 h-4 text-gray-400 hover:text-red-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      </svg>
+    </button>
+  </div>
+
+  {# Product info #}
+  <div class="p-4">
+    <p class="text-xs text-gold-600 dark:text-gold-400 font-medium tracking-wide uppercase mb-1">
+      {{ product.category.display_name|default:"Jewellery" }}
+    </p>
+    <h3 class="font-serif font-semibold text-gray-900 dark:text-white text-base leading-snug mb-1 group-hover:text-gold-700 dark:group-hover:text-gold-400 transition-colors">
+      <a href="{% url 'product_detail' product.slug %}">{{ product.display_name }}</a>
+    </h3>
+    {% if product.display_short_description %}
+      <p class="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{{ product.display_short_description }}</p>
+    {% endif %}
+
+    <div class="flex items-center justify-between mt-2">
+      <span class="text-lg font-bold text-gray-900 dark:text-white">{% if product.weight %}{{ product.weight }} gm{% else %}—{% endif %}</span>
+      <a href="{% url 'contact' %}?product={{ product.slug }}"
+         class="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-600 text-white rounded-lg font-medium transition-colors">
+        {{ t.common_enquire }}
+      </a>
+    </div>
+  </div>
+</div>

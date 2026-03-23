@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ SHOP_NAME }} — {{ SHOP_TAGLINE }}{% endblock %}
+
+{% block content %}
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                         HERO SECTION                                  #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+  {# Video background #}
+  <video autoplay muted loop playsinline
+    class="absolute inset-0 w-full h-full object-cover"
+    poster="{% static 'images/hero-poster.jpg' %}">
+    {# Replace src with your actual video file placed in /media/ or /static/videos/ #}
+    <source src="{% static 'images/hero-bg.mp4' %}" type="video/mp4" />
+  </video>
+
+  {# Gradient overlay #}
+  <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70"></div>
+
+  {# Decorative gold lines #}
+  <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent"></div>
+  <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold-400 to-transparent"></div>
+
+  {# Hero content #}
+  <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+    <p class="text-gold-400 text-sm tracking-[0.4em] uppercase font-medium mb-4 animate-fade-in">
+      — Est. {% if shop %}{{ shop.since_year }}{% else %}1995{% endif %} —
+    </p>
+    <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white mb-6 leading-tight animate-slide-up">
+      {{ SHOP_NAME }}
+    </h1>
+    <p class="text-xl sm:text-2xl text-gold-200 font-serif italic mb-10 animate-slide-up" style="animation-delay:0.2s">
+      {{ SHOP_TAGLINE }}
+    </p>
+    <div class="flex flex-wrap gap-4 justify-center animate-slide-up" style="animation-delay:0.4s">
+      <a href="{% url 'products' %}" class="btn-gold px-8 py-4 text-base">
+        {{ t.home_explore }}
+      </a>
+      <a href="{% url 'contact' %}" class="px-8 py-4 rounded-xl border-2 border-white/60 text-white font-semibold hover:bg-white/10 transition-all duration-300 text-base">
+        {{ t.home_enquire_now }}
+      </a>
+    </div>
+  </div>
+
+  {# Scroll down indicator #}
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-float">
+    <div class="flex flex-col items-center gap-1 text-white/60">
+      <span class="text-xs tracking-widest uppercase">{{ t.common_scroll }}</span>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                       GOLD PRICE TICKER                               #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<div class="bg-gray-950 py-3 overflow-hidden">
+  <div class="ticker-wrap">
+    <div class="ticker-content flex gap-16 text-sm font-medium">
+      <span class="text-gold-400">📊 Gold Rate — {{ GOLD_PRICE_DATE }}</span>
+      <span class="text-white">22K Gold: <strong class="text-gold-400">{{ GOLD_PRICE_22K }}</strong></span>
+      <span class="text-white">24K Gold: <strong class="text-gold-400">{{ GOLD_PRICE_24K }}</strong></span>
+      <span class="text-gold-300">✨ {{ t.home_hallmarked }}</span>
+      <span class="text-white">{{ t.home_free_polish }}</span>
+      <span class="text-gold-300">{{ t.home_exchange }}</span>
+      {# Duplicate for seamless loop #}
+      <span class="text-gold-400">📊 Gold Rate — {{ GOLD_PRICE_DATE }}</span>
+      <span class="text-white">22K Gold: <strong class="text-gold-400">{{ GOLD_PRICE_22K }}</strong></span>
+      <span class="text-white">24K Gold: <strong class="text-gold-400">{{ GOLD_PRICE_24K }}</strong></span>
+      <span class="text-gold-300">✨ {{ t.home_hallmarked }}</span>
+    </div>
+  </div>
+</div>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                     FEATURED CATEGORIES                               #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="py-20 bg-white dark:bg-gray-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 reveal-on-scroll">
+      <p class="text-gold-500 text-sm tracking-widest uppercase font-medium mb-2">{{ t.home_our_collection }}</p>
+      <h2 class="font-serif text-4xl font-bold text-gray-900 dark:text-white">{{ t.home_shop_category }}</h2>
+      <div class="gold-divider mt-4"></div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 reveal-on-scroll">
+      {% for cat in categories %}
+        <a href="{% url 'category' cat.slug %}" class="group relative overflow-hidden rounded-2xl aspect-square bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 border border-gold-100 dark:border-gold-800 hover:shadow-gold transition-all duration-300 hover:-translate-y-1">
+          {% if cat.image %}
+            <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+          {% else %}
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="text-5xl group-hover:scale-110 transition-transform duration-300">{{ cat.icon }}</span>
+            </div>
+          {% endif %}
+          <div class="absolute bottom-0 left-0 right-0 p-4 {% if cat.image %}text-white{% else %}text-gray-900 dark:text-white{% endif %}">
+            <h3 class="font-serif font-semibold text-lg">{{ cat.display_name }}</h3>
+            <p class="text-xs opacity-75 mt-0.5">{{ t.common_view_collection }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                     SHOP BY OCCASION                                  #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="py-20 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 relative overflow-hidden">
+  {# Background pattern #}
+  <div class="absolute inset-0 opacity-5" style="background-image: url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23D4AF37' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\");"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="text-center mb-14 reveal-on-scroll">
+      <p class="text-gold-400 text-sm tracking-widest uppercase font-medium mb-2">{{ t.home_for_every_moment }}</p>
+      <h2 class="font-serif text-4xl font-bold text-white">{{ t.home_shop_occasion }}</h2>
+      <div class="gold-divider mt-4"></div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 reveal-on-scroll">
+      {% for occ in occasions %}
+        <a href="{% url 'products' %}?occasion={{ occ.key }}" class="group text-center p-8 rounded-2xl border border-gold-800/40 hover:border-gold-500 bg-gray-900/50 hover:bg-gray-900 transition-all duration-300 hover:shadow-gold hover:-translate-y-1">
+          <div class="text-5xl mb-4 group-hover:scale-110 transition-transform duration-300">{{ occ.icon }}</div>
+          <h3 class="font-serif text-xl font-semibold text-white mb-2">{{ occ.label }}</h3>
+          <p class="text-sm text-gray-400">{{ occ.desc }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                     FEATURED PRODUCTS CAROUSEL                        #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="py-20 bg-white dark:bg-gray-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 reveal-on-scroll">
+      <p class="text-gold-500 text-sm tracking-widest uppercase font-medium mb-2">{{ t.home_handpicked }}</p>
+      <h2 class="font-serif text-4xl font-bold text-gray-900 dark:text-white">{{ t.home_featured_pieces }}</h2>
+      <div class="gold-divider mt-4"></div>
+    </div>
+
+    {# Carousel wrapper #}
+    <div class="relative overflow-hidden reveal-on-scroll">
+      <div id="featured-carousel" class="flex gap-6 transition-transform duration-500 ease-in-out">
+        {% for product in featured_products %}
+          <div class="flex-shrink-0 w-64 sm:w-72">
+            {% include "shop/partials/product_card.html" with product=product %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# Carousel controls #}
+    <div class="flex justify-center items-center gap-4 mt-8">
+      <button onclick="carouselPrev()" class="w-10 h-10 rounded-full border border-gold-300 dark:border-gold-700 flex items-center justify-center hover:bg-gold-50 dark:hover:bg-gray-800 transition-colors text-gold-600 dark:text-gold-400">
+        ←
+      </button>
+      <a href="{% url 'products' %}" class="btn-gold px-6 py-2.5 text-sm">{{ t.home_view_all }}</a>
+      <button onclick="carouselNext()" class="w-10 h-10 rounded-full border border-gold-300 dark:border-gold-700 flex items-center justify-center hover:bg-gold-50 dark:hover:bg-gray-800 transition-colors text-gold-600 dark:text-gold-400">
+        →
+      </button>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                       TRUST SECTION                                   #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="py-16 bg-gradient-to-r from-gold-600 via-gold-500 to-gold-600">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <div class="reveal-on-scroll">
+        <div class="text-4xl font-bold font-serif text-white">28+</div>
+        <div class="text-white/80 text-sm mt-1 tracking-wide">{{ t.home_years_trust }}</div>
+      </div>
+      <div class="reveal-on-scroll" style="animation-delay:0.1s">
+        <div class="text-4xl font-bold font-serif text-white">10,000+</div>
+        <div class="text-white/80 text-sm mt-1 tracking-wide">{{ t.home_happy_customers }}</div>
+      </div>
+      <div class="reveal-on-scroll" style="animation-delay:0.2s">
+        <div class="text-4xl font-bold font-serif text-white">500+</div>
+        <div class="text-white/80 text-sm mt-1 tracking-wide">{{ t.home_unique_designs }}</div>
+      </div>
+      <div class="reveal-on-scroll" style="animation-delay:0.3s">
+        <div class="text-4xl font-bold font-serif text-white">BIS</div>
+        <div class="text-white/80 text-sm mt-1 tracking-wide">{{ t.home_hallmark_certified }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                     LATEST COLLECTION GRID                            #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="py-20 bg-gray-50 dark:bg-gray-900">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 reveal-on-scroll">
+      <p class="text-gold-500 text-sm tracking-widest uppercase font-medium mb-2">{{ t.home_fresh_arrivals }}</p>
+      <h2 class="font-serif text-4xl font-bold text-gray-900 dark:text-white">{{ t.home_latest_collection }}</h2>
+      <div class="gold-divider mt-4"></div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 reveal-on-scroll">
+      {% for product in latest_products %}
+        {% include "shop/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-12">
+      <a href="{% url 'products' %}" class="btn-gold px-10 py-4">{{ t.home_browse_full }}</a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                       TESTIMONIALS                                    #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+{% if testimonials %}
+<section class="py-20 bg-white dark:bg-gray-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 reveal-on-scroll">
+      <p class="text-gold-500 text-sm tracking-widest uppercase font-medium mb-2">{{ t.home_customer_love }}</p>
+      <h2 class="font-serif text-4xl font-bold text-gray-900 dark:text-white">{{ t.home_customers_say }}</h2>
+      <div class="gold-divider mt-4"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-on-scroll">
+      {% for testimonial in testimonials %}
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 border border-gold-100 dark:border-gold-800 hover:shadow-gold transition-shadow duration-300">
+          <div class="flex items-center gap-1 mb-3">
+            {% for _ in testimonial.star_range %}
+              <span class="text-gold-500 text-lg">★</span>
+            {% endfor %}
+            {% for _ in testimonial.empty_star_range %}
+              <span class="text-gray-300 text-lg">★</span>
+            {% endfor %}
+          </div>
+          <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-4 italic">"{{ testimonial.display_message }}"</p>
+          <div class="flex items-center gap-3">
+            {% if testimonial.avatar %}
+              <img src="{{ testimonial.avatar.url }}" alt="{{ testimonial.customer_name }}" class="w-10 h-10 rounded-full object-cover" />
+            {% else %}
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-white font-bold">
+                {{ testimonial.customer_name|first }}
+              </div>
+            {% endif %}
+            <div>
+              <p class="font-semibold text-gray-900 dark:text-white text-sm">{{ testimonial.customer_name }}</p>
+              {% if testimonial.location %}<p class="text-xs text-gray-500 dark:text-gray-400">{{ testimonial.location }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════ #}
+{#                         CTA BANNER                                    #}
+{# ══════════════════════════════════════════════════════════════════════ #}
+<section class="py-20 bg-gray-950 relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-r from-gold-900/20 via-transparent to-gold-900/20"></div>
+  <div class="max-w-3xl mx-auto text-center px-4 relative">
+    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-white mb-4 reveal-on-scroll">
+      {{ t.home_find_perfect }}
+    </h2>
+    <p class="text-gray-400 text-lg mb-8 reveal-on-scroll">
+      {{ t.home_cta_desc }}
+    </p>
+    <div class="flex flex-wrap gap-4 justify-center reveal-on-scroll">
+      <a href="{% url 'products' %}" class="btn-gold px-8 py-4">{{ t.common_shop_now }}</a>
+      <a href="{% url 'shop_details' %}" class="px-8 py-4 rounded-xl border-2 border-gold-500 text-gold-400 font-semibold hover:bg-gold-500/10 transition-colors">
+        {{ t.common_visit_store }}
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/filters.js' %}"></script>
+<script>
+  // Featured products carousel
+  let carouselPos = 0;
+  const carousel = document.getElementById('featured-carousel');
+  const cardWidth = 288 + 24; // w-72 + gap
+  const visibleCards = Math.floor(carousel.parentElement.offsetWidth / cardWidth);
+  const maxPos = Math.max(0, carousel.children.length - visibleCards);
+
+  function carouselNext() {
+    carouselPos = Math.min(carouselPos + 1, maxPos);
+    carousel.style.transform = `translateX(-${carouselPos * cardWidth}px)`;
+  }
+  function carouselPrev() {
+    carouselPos = Math.max(carouselPos - 1, 0);
+    carousel.style.transform = `translateX(-${carouselPos * cardWidth}px)`;
+  }
+
+  // Auto-advance carousel every 4s
+  setInterval(() => {
+    if (carouselPos >= maxPos) carouselPos = -1;
+    carouselNext();
+  }, 4000);
+</script>
+{% endblock %}

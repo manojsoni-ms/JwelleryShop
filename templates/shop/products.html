@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  {# ── Page Header ─────────────────────────────────────────────────── #}
+  <div class="mb-8">
+    <nav class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+      <a href="{% url 'home' %}" class="hover:text-gold-600">{{ t.common_home }}</a>
+      <span class="mx-2">›</span>
+      {% if current_category %}
+        <a href="{% url 'products' %}" class="hover:text-gold-600">{{ t.product_collection }}</a>
+        <span class="mx-2">›</span>
+        <span class="text-gray-900 dark:text-white">{{ current_category.display_name }}</span>
+      {% else %}
+        <span class="text-gray-900 dark:text-white">{{ t.product_collection }}</span>
+      {% endif %}
+    </nav>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-3xl font-bold text-gray-900 dark:text-white">
+          {% if current_category %}{{ current_category.display_name }}{% else %}{{ t.product_collection }}{% endif %}
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <span id="product-count">{{ total_count }}</span> {{ t.products_pieces }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    {# ── Sidebar Filters ──────────────────────────────────────────── #}
+    <aside class="lg:w-64 flex-shrink-0">
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 sticky top-20">
+        <h2 class="font-serif font-semibold text-lg text-gray-900 dark:text-white mb-5">{{ t.products_filters }}</h2>
+
+        {# Search #}
+        <div class="mb-5">
+          <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">{{ t.products_search }}</label>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="{{ t.products_search_placeholder }}"
+            value="{{ search_query }}"
+            class="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gold-400 dark:focus:border-gold-500 transition-colors"
+          />
+        </div>
+
+        {# Metal filter #}
+        <div class="mb-5">
+          <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3 block">{{ t.products_metal }}</label>
+          <div class="space-y-2">
+            <label class="filter-option">
+              <input type="radio" name="metal-filter" value="" class="sr-only" {% if not active_metal %}checked{% endif %} />
+              <span class="filter-chip {% if not active_metal %}filter-chip-active{% endif %}">{{ t.products_all_metals }}</span>
+            </label>
+            {% for metal in metals %}
+              <label class="filter-option">
+                <input type="radio" name="metal-filter" value="{{ metal.slug }}" class="sr-only" {% if active_metal == metal.slug %}checked{% endif %} />
+                <span class="filter-chip {% if active_metal == metal.slug %}filter-chip-active{% endif %} flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full border border-white/30" style="background-color:{{ metal.color_hex }};"></span>
+                  {{ metal.display_name }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# Category filter #}
+        <div class="mb-5">
+          <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3 block">{{ t.products_category }}</label>
+          <div class="space-y-2">
+            <label class="filter-option">
+              <input type="radio" name="category-filter" value="" class="sr-only" {% if not active_category %}checked{% endif %} />
+              <span class="filter-chip {% if not active_category %}filter-chip-active{% endif %}">{{ t.products_all_categories }}</span>
+            </label>
+            {% for cat in categories %}
+              <label class="filter-option">
+                <input type="radio" name="category-filter" value="{{ cat.slug }}" class="sr-only" {% if active_category == cat.slug %}checked{% endif %} />
+                <span class="filter-chip {% if active_category == cat.slug %}filter-chip-active{% endif %}">
+                  {{ cat.icon }} {{ cat.display_name }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# Occasion filter #}
+        {% if occasions %}
+          <div class="mb-5">
+            <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3 block">{{ t.products_occasion }}</label>
+            <div class="space-y-2">
+              <label class="filter-option">
+                <input type="radio" name="occasion-filter" value="" class="sr-only" {% if not active_occasion %}checked{% endif %} />
+                <span class="filter-chip {% if not active_occasion %}filter-chip-active{% endif %}">{{ t.products_all_occasions }}</span>
+              </label>
+              {% for occ in occasions %}
+                <label class="filter-option">
+                  <input type="radio" name="occasion-filter" value="{{ occ.key }}" class="sr-only" {% if active_occasion == occ.key %}checked{% endif %} />
+                  <span class="filter-chip {% if active_occasion == occ.key %}filter-chip-active{% endif %}">{{ occ.label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {# Reset filters #}
+        <button id="reset-filters" class="w-full text-sm text-gold-600 dark:text-gold-400 hover:underline py-2 mt-2">
+          {{ t.common_reset }}
+        </button>
+      </div>
+    </aside>
+
+    {# ── Products Grid ────────────────────────────────────────────── #}
+    <div class="flex-1">
+      {# Active filters badges #}
+      <div id="active-filter-badges" class="flex flex-wrap gap-2 mb-5 {% if not active_metal and not active_category and not active_occasion and not search_query %}hidden{% endif %}">
+        {% if active_metal %}
+          <span class="filter-badge" data-type="metal">{{ active_metal }} ✕</span>
+        {% endif %}
+        {% if active_category %}
+          <span class="filter-badge" data-type="category">{{ active_category }} ✕</span>
+        {% endif %}
+        {% if active_occasion %}
+          <span class="filter-badge" data-type="occasion">{{ active_occasion }} ✕</span>
+        {% endif %}
+        {% if search_query %}
+          <span class="filter-badge" data-type="search">"{{ search_query }}" ✕</span>
+        {% endif %}
+      </div>
+
+      {# Loading indicator #}
+      <div id="filter-loading" class="hidden flex justify-center py-20">
+        <div class="w-10 h-10 border-4 border-gold-200 border-t-gold-500 rounded-full animate-spin"></div>
+      </div>
+
+      {# Grid #}
+      <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        {% for product in products %}
+          {% include "shop/partials/product_card.html" with product=product %}
+        {% empty %}
+          <div class="col-span-full py-20 text-center">
+            <div class="text-5xl mb-4">💍</div>
+            <h3 class="font-serif text-xl text-gray-500 dark:text-gray-400">{{ t.products_not_found }}</h3>
+            <p class="text-sm text-gray-400 mt-2">{{ t.products_try_filters }}</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      {# Pagination #}
+      {% if products.has_other_pages %}
+        <div class="flex justify-center items-center gap-2 mt-10">
+          {% if products.has_previous %}
+            <a href="?page={{ products.previous_page_number }}{% if active_metal %}&metal={{ active_metal }}{% endif %}{% if active_category %}&category={{ active_category }}{% endif %}" class="pagination-btn">{{ t.common_prev }}</a>
+          {% endif %}
+
+          {% for num in products.paginator.page_range %}
+            {% if products.number == num %}
+              <span class="pagination-btn pagination-btn-active">{{ num }}</span>
+            {% elif num > products.number|add:"-3" and num < products.number|add:"3" %}
+              <a href="?page={{ num }}{% if active_metal %}&metal={{ active_metal }}{% endif %}{% if active_category %}&category={{ active_category }}{% endif %}" class="pagination-btn">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+
+          {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}{% if active_metal %}&metal={{ active_metal }}{% endif %}{% if active_category %}&category={{ active_category }}{% endif %}" class="pagination-btn">{{ t.common_next }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}

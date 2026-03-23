@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} — {{ SHOP_NAME }}{% endblock %}
+{% block meta_desc %}{{ product.short_description|default:product.description|truncatewords:25 }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  {# Breadcrumb #}
+  <nav class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+    <a href="{% url 'home' %}" class="hover:text-gold-600">{{ t.common_home }}</a>
+    <span class="mx-2">›</span>
+    <a href="{% url 'products' %}" class="hover:text-gold-600">{{ t.product_collection }}</a>
+    <span class="mx-2">›</span>
+    {% if product.category %}
+      <a href="{% url 'category' product.category.slug %}" class="hover:text-gold-600">{{ product.category.display_name }}</a>
+      <span class="mx-2">›</span>
+    {% endif %}
+    <span class="text-gray-900 dark:text-white">{{ product.display_name }}</span>
+  </nav>
+
+  {# ── Product Detail ─────────────────────────────────────────────── #}
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+
+    {# Image #}
+    <div class="relative">
+      <div class="aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 sticky top-24">
+        {% if product.image_url %}
+          <img
+            src="{{ product.image_url }}"
+            alt="{{ product.name }}"
+            class="w-full h-full object-cover zoom-image"
+            id="main-product-image"
+          />
+        {% else %}
+          <div class="w-full h-full flex items-center justify-center">
+            <span class="text-9xl opacity-20">{{ product.category.icon|default:"💍" }}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Info #}
+    <div class="py-4">
+      {# Metal & category badges #}
+      <div class="flex flex-wrap gap-2 mb-4">
+        {% if product.metal %}
+          <span class="px-3 py-1 rounded-full text-sm font-medium text-white"
+                style="background-color:{{ product.metal.color_hex }};">
+            {{ product.metal.display_name }}
+          </span>
+        {% endif %}
+        {% if product.category %}
+          <span class="px-3 py-1 rounded-full text-sm font-medium bg-gold-100 dark:bg-gold-900/30 text-gold-800 dark:text-gold-300">
+            {{ product.category.icon }} {{ product.category.display_name }}
+          </span>
+        {% endif %}
+        {% if product.is_featured %}
+          <span class="px-3 py-1 rounded-full text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900">
+            ✨ Featured
+          </span>
+        {% endif %}
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+        {{ product.display_name }}
+      </h1>
+
+      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+        {{ product.formatted_price }}
+        <span class="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">{{ t.product_display_price }}</span>
+      </div>
+
+      <div class="prose prose-sm dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 mb-6">
+        {{ product.display_description }}
+      </div>
+
+      {# Details table #}
+      <div class="grid grid-cols-2 gap-3 mb-8 text-sm">
+        {% if product.weight %}
+          <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
+            <span class="text-gray-500 dark:text-gray-400">{{ t.product_weight }}</span>
+            <p class="font-semibold text-gray-900 dark:text-white mt-0.5">{{ product.weight }} gm</p>
+          </div>
+        {% endif %}
+        {% if product.metal %}
+          <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
+            <span class="text-gray-500 dark:text-gray-400">{{ t.product_metal }}</span>
+            <p class="font-semibold text-gray-900 dark:text-white mt-0.5">{{ product.metal.display_name }}</p>
+          </div>
+        {% endif %}
+        {% if product.get_occasion_display %}
+          <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
+            <span class="text-gray-500 dark:text-gray-400">{{ t.product_occasion }}</span>
+            <p class="font-semibold text-gray-900 dark:text-white mt-0.5">{{ product.get_occasion_display }}</p>
+          </div>
+        {% endif %}
+        <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
+          <span class="text-gray-500 dark:text-gray-400">Hallmark</span>
+          <p class="font-semibold text-gray-900 dark:text-white mt-0.5">BIS Certified</p>
+        </div>
+      </div>
+
+      {# CTA buttons #}
+      <div class="flex flex-wrap gap-4">
+        <a href="{% url 'contact' %}?product={{ product.slug }}"
+           class="flex-1 sm:flex-none px-8 py-4 bg-gold-500 hover:bg-gold-600 text-white font-semibold rounded-xl text-center transition-colors shadow-gold hover:shadow-gold-lg">
+          {{ t.product_enquire }}
+        </a>
+        <a href="https://wa.me/{{ SHOP_WHATSAPP }}?text=Hi!%20I%20am%20interested%20in%20{{ product.name|urlencode }}%20(₹{{ product.price }}).%20Can%20you%20share%20more%20details?"
+           target="_blank" rel="noopener"
+           class="flex-1 sm:flex-none px-8 py-4 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl text-center transition-colors flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          {{ t.product_whatsapp }}
+        </a>
+        <button
+          onclick="toggleWishlist(event, '{{ product.pk }}', '{{ product.name|escapejs }}', '{{ product.image_url }}', '{{ product.formatted_price }}')"
+          class="wishlist-btn p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl hover:border-red-300 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+          data-product-id="{{ product.pk }}"
+          title="{{ t.product_wishlist }}">
+          <svg class="wishlist-icon w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </button>
+      </div>
+
+      {# Trust badges #}
+      <div class="flex flex-wrap gap-4 mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
+        <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+          <span>✅</span> BIS Hallmarked
+        </div>
+        <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+          <span>🔄</span> Lifetime Exchange
+        </div>
+        <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+          <span>🛡️</span> Quality Guaranteed
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Related Products ───────────────────────────────────────────── #}
+  {% if related_products %}
+    <section>
+      <h2 class="font-serif text-2xl font-bold text-gray-900 dark:text-white mb-6">{{ t.product_related }}</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        {% for p in related_products %}
+          {% include "shop/partials/product_card.html" with product=p %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Image zoom on hover
+  const img = document.getElementById('main-product-image');
+  if (img) {
+    const container = img.parentElement;
+    container.style.overflow = 'hidden';
+    img.style.transition = 'transform 0.4s ease, transform-origin 0s';
+    container.addEventListener('mousemove', (e) => {
+      const rect = container.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      img.style.transformOrigin = `${x}% ${y}%`;
+      img.style.transform = 'scale(1.5)';
+    });
+    container.addEventListener('mouseleave', () => {
+      img.style.transform = 'scale(1)';
+    });
+  }
+</script>
+{% endblock %}

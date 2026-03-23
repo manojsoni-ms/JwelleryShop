@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us & Visit — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+
+{# ── Hero Banner ──────────────────────────────────────────────────────── #}
+<div class="relative bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 py-24 overflow-hidden">
+  <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 30% 50%, #D4AF37 0%, transparent 50%), radial-gradient(circle at 70% 50%, #B8860B 0%, transparent 50%);"></div>
+  <div class="relative max-w-3xl mx-auto text-center px-4">
+    <p class="text-gold-400 text-sm tracking-widest uppercase font-medium mb-3">{{ t.about_label }}</p>
+    <h1 class="font-serif text-5xl font-bold text-white mb-4">{{ t.nav_about }} {{ SHOP_NAME }}</h1>
+    <div class="gold-divider mt-4 mb-6"></div>
+    <p class="text-gray-300 text-lg leading-relaxed">
+      {% if shop_obj %}{{ shop_obj.display_description }}{% else %}
+      {{ t.about_fallback_desc }}
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+
+  {# ── Why Choose Us ──────────────────────────────────────────────── #}
+  <section class="mb-16 reveal-on-scroll">
+    <div class="text-center mb-10">
+      <h2 class="font-serif text-3xl font-bold text-gray-900 dark:text-white">{{ t.about_why_choose }} {{ SHOP_NAME }}?</h2>
+      <div class="gold-divider mt-4"></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {% with features="Hallmark Certified,Lifetime Exchange,100% Purity,Expert Craftsmen" %}
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 border border-gold-100 dark:border-gold-800 text-center hover:shadow-gold transition-shadow">
+          <div class="text-4xl mb-3">🏅</div>
+          <h3 class="font-serif font-semibold text-gray-900 dark:text-white mb-2">{{ t.about_hallmarked_title }}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ t.about_hallmarked_desc }}</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 border border-gold-100 dark:border-gold-800 text-center hover:shadow-gold transition-shadow">
+          <div class="text-4xl mb-3">🔄</div>
+          <h3 class="font-serif font-semibold text-gray-900 dark:text-white mb-2">{{ t.about_exchange_title }}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ t.about_exchange_desc }}</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 border border-gold-100 dark:border-gold-800 text-center hover:shadow-gold transition-shadow">
+          <div class="text-4xl mb-3">✨</div>
+          <h3 class="font-serif font-semibold text-gray-900 dark:text-white mb-2">{{ t.about_polish_title }}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ t.about_polish_desc }}</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-gold-50 to-amber-50 dark:from-gray-800 dark:to-gray-900 border border-gold-100 dark:border-gold-800 text-center hover:shadow-gold transition-shadow">
+          <div class="text-4xl mb-3">👨‍🎨</div>
+          <h3 class="font-serif font-semibold text-gray-900 dark:text-white mb-2">{{ t.about_craftsmen_title }}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ t.about_craftsmen_desc }}</p>
+        </div>
+      {% endwith %}
+    </div>
+  </section>
+
+  {# ── Contact & Location ─────────────────────────────────────────── #}
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16 reveal-on-scroll">
+
+    {# Contact Info #}
+    <div>
+      <h2 class="font-serif text-3xl font-bold text-gray-900 dark:text-white mb-6">{{ t.about_visit_store }}</h2>
+
+      <div class="space-y-5">
+        <div class="flex gap-4 items-start p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-gold-100 dark:bg-gold-900/30 flex items-center justify-center text-xl flex-shrink-0">📍</div>
+          <div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ t.about_address }}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ SHOP_ADDRESS }}</p>
+          </div>
+        </div>
+
+        <div class="flex gap-4 items-start p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-gold-100 dark:bg-gold-900/30 flex items-center justify-center text-xl flex-shrink-0">📞</div>
+          <div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ t.about_phone }}</h3>
+            <a href="tel:{{ SHOP_PHONE }}" class="text-sm text-gold-600 dark:text-gold-400 hover:underline">{{ SHOP_PHONE }}</a>
+          </div>
+        </div>
+
+        <div class="flex gap-4 items-start p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-gold-100 dark:bg-gold-900/30 flex items-center justify-center text-xl flex-shrink-0">✉️</div>
+          <div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ t.about_email }}</h3>
+            <a href="mailto:{{ SHOP_EMAIL }}" class="text-sm text-gold-600 dark:text-gold-400 hover:underline">{{ SHOP_EMAIL }}</a>
+          </div>
+        </div>
+
+        {# Opening hours #}
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <div class="flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-gold-100 dark:bg-gold-900/30 flex items-center justify-center text-xl flex-shrink-0">🕐</div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-900 dark:text-white mb-3">{{ t.about_hours }}</h3>
+              {% if shop_obj and shop_obj.hours.all %}
+                {% for hour in shop_obj.hours.all %}
+                  <div class="flex justify-between text-sm py-1.5 border-b border-gray-50 dark:border-gray-800 last:border-0">
+                    <span class="text-gray-600 dark:text-gray-400">{{ hour.day_label }}</span>
+                    <span class="font-medium text-gray-900 dark:text-white">
+                      {% if hour.is_closed %}Closed{% else %}{{ hour.open_time|time:"g:i A" }} – {{ hour.close_time|time:"g:i A" }}{% endif %}
+                    </span>
+                  </div>
+                {% endfor %}
+              {% else %}
+                {% for h in SHOP_HOURS %}
+                  <div class="flex justify-between text-sm py-1.5 border-b border-gray-50 dark:border-gray-800 last:border-0">
+                    <span class="text-gray-600 dark:text-gray-400">{{ h.day }}</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ h.time }}</span>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {# Social links #}
+        <div class="flex gap-3">
+          {% if SOCIAL_LINKS.instagram %}
+            <a href="{{ SOCIAL_LINKS.instagram }}" target="_blank" rel="noopener" class="flex-1 text-center py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-pink-400 hover:bg-pink-50 dark:hover:bg-pink-900/10 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300">
+              📷 Instagram
+            </a>
+          {% endif %}
+          {% if SOCIAL_LINKS.facebook %}
+            <a href="{{ SOCIAL_LINKS.facebook }}" target="_blank" rel="noopener" class="flex-1 text-center py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300">
+              👍 Facebook
+            </a>
+          {% endif %}
+          {% if SOCIAL_LINKS.youtube %}
+            <a href="{{ SOCIAL_LINKS.youtube }}" target="_blank" rel="noopener" class="flex-1 text-center py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300">
+              ▶️ YouTube
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# Map #}
+    <div>
+      <h2 class="font-serif text-3xl font-bold text-gray-900 dark:text-white mb-6">{{ t.about_find_us }}</h2>
+      <div class="rounded-2xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 h-96">
+        {% if shop_obj and shop_obj.map_embed_url %}
+          <iframe
+            src="{{ shop_obj.map_embed_url }}"
+            width="100%" height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Pooja Jewellers Location">
+          </iframe>
+        {% elif SHOP_MAP_EMBED %}
+          <iframe
+            src="{{ SHOP_MAP_EMBED }}"
+            width="100%" height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Pooja Jewellers Location">
+          </iframe>
+        {% else %}
+          <div class="w-full h-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+            <div class="text-center text-gray-400">
+              <div class="text-5xl mb-3">📍</div>
+              <p>Map embed URL not configured</p>
+              <p class="text-sm mt-1">{{ SHOP_ADDRESS }}</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      {# Direction button #}
+      <a href="https://maps.google.com/?q={{ SHOP_ADDRESS|urlencode }}"
+         target="_blank" rel="noopener"
+         class="mt-4 w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-gold-400 text-gold-600 dark:text-gold-400 font-semibold hover:bg-gold-50 dark:hover:bg-gold-900/10 transition-colors">
+        🗺️ Get Directions on Google Maps
+      </a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

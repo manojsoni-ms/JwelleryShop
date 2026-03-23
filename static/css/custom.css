@@ -1,0 +1,358 @@
+/* ────────────────────────────────────────────────────────────────────
+   Pooja Jewellers — Custom CSS
+   All values use CSS custom properties for easy theme changes.
+──────────────────────────────────────────────────────────────────── */
+
+/* ── Custom Properties ────────────────────────────────────────────── */
+:root {
+  --gold:      #D4AF37;
+  --gold-dark: #B8860B;
+  --gold-light:#F5E87E;
+  --black:     #0A0A0A;
+  --white:     #FAFAFA;
+
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Prevent layout shift from scrollbar */
+html {
+  overflow-y: scroll;
+}
+
+/* ── Typography ───────────────────────────────────────────────────── */
+body {
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar Styling ────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
+
+/* ── Selection ────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(212, 175, 55, 0.25);
+  color: inherit;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════════════════════════════════ */
+#navbar.scrolled nav {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.nav-link {
+  @apply px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300
+         hover:text-gold-700 dark:hover:text-gold-400
+         hover:bg-gold-50 dark:hover:bg-gray-800
+         transition-colors duration-200;
+}
+
+.nav-link-active {
+  @apply text-gold-700 dark:text-gold-400 bg-gold-50 dark:bg-gray-800;
+}
+
+.mobile-nav-link {
+  @apply block px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300
+         rounded-xl hover:bg-gold-50 dark:hover:bg-gray-800
+         hover:text-gold-700 dark:hover:text-gold-400
+         transition-colors duration-200;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════════════════════════════ */
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2
+         px-6 py-3 rounded-xl
+         bg-gradient-to-r from-gold-500 to-gold-600
+         hover:from-gold-600 hover:to-gold-700
+         text-white font-semibold
+         shadow-gold hover:shadow-gold-lg
+         transition-all duration-300
+         focus:outline-none focus:ring-2 focus:ring-gold-400 focus:ring-offset-2;
+}
+
+.btn-gold:active {
+  transform: translateY(1px);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════════════════════════ */
+.footer-link {
+  @apply text-gray-400 hover:text-gold-400 transition-colors duration-200;
+}
+
+.social-icon {
+  @apply w-9 h-9 rounded-full bg-gray-800 hover:bg-gold-500
+         flex items-center justify-center text-gray-400 hover:text-white
+         transition-all duration-200 hover:scale-110;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   FLOATING ACTION BUTTONS
+══════════════════════════════════════════════════════════════════ */
+.fab {
+  @apply w-14 h-14 rounded-full flex items-center justify-center
+         transition-all duration-300 hover:scale-110;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PRODUCT CARDS
+══════════════════════════════════════════════════════════════════ */
+.product-card {
+  --card-radius: 1rem;
+}
+
+/* line-clamp polyfill if Tailwind plugin not available */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   FILTERS
+══════════════════════════════════════════════════════════════════ */
+.filter-option {
+  @apply block cursor-pointer;
+}
+
+.filter-chip {
+  @apply block px-3 py-2 rounded-xl text-sm text-gray-700 dark:text-gray-300
+         bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700
+         hover:bg-gold-50 dark:hover:bg-gray-700 hover:border-gold-300 dark:hover:border-gold-700
+         hover:text-gold-700 dark:hover:text-gold-400
+         transition-all duration-200 cursor-pointer;
+}
+
+.filter-chip-active {
+  @apply bg-gold-500 border-gold-500 text-white
+         hover:bg-gold-600 hover:border-gold-600 hover:text-white
+         dark:bg-gold-600 dark:border-gold-600;
+}
+
+.filter-badge {
+  @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium
+         bg-gold-100 dark:bg-gold-900/30 text-gold-800 dark:text-gold-300
+         border border-gold-200 dark:border-gold-700
+         cursor-pointer hover:bg-gold-200 dark:hover:bg-gold-900/50 transition-colors;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PAGINATION
+══════════════════════════════════════════════════════════════════ */
+.pagination-btn {
+  @apply px-4 py-2 rounded-xl text-sm font-medium
+         border border-gray-200 dark:border-gray-700
+         text-gray-700 dark:text-gray-300
+         bg-white dark:bg-gray-900
+         hover:border-gold-400 hover:text-gold-700 dark:hover:text-gold-400
+         transition-colors duration-200;
+}
+
+.pagination-btn-active {
+  @apply border-gold-500 bg-gold-500 text-white
+         hover:bg-gold-600 hover:border-gold-600 hover:text-white;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GALLERY
+══════════════════════════════════════════════════════════════════ */
+.gallery-tab {
+  @apply px-5 py-2 rounded-full text-sm font-medium
+         border border-gray-200 dark:border-gray-700
+         text-gray-700 dark:text-gray-300
+         hover:border-gold-400 hover:text-gold-700 dark:hover:text-gold-400
+         transition-all duration-200;
+}
+
+.gallery-tab-active {
+  @apply border-gold-500 bg-gold-500 text-white
+         hover:bg-gold-600 hover:text-white;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   FORMS
+══════════════════════════════════════════════════════════════════ */
+.form-label {
+  @apply block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2;
+}
+
+.form-input {
+  @apply block w-full px-4 py-3 rounded-xl text-sm
+         border border-gray-200 dark:border-gray-700
+         bg-gray-50 dark:bg-gray-800
+         text-gray-900 dark:text-white
+         placeholder-gray-400 dark:placeholder-gray-500
+         focus:outline-none focus:ring-2 focus:ring-gold-400 dark:focus:ring-gold-500
+         focus:border-transparent
+         transition-all duration-200;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GOLD DIVIDER
+══════════════════════════════════════════════════════════════════ */
+.gold-divider {
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(to right, var(--gold), var(--gold-light), var(--gold));
+  border-radius: 99px;
+  margin: 0 auto;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TICKER (HOME PAGE)
+══════════════════════════════════════════════════════════════════ */
+.ticker-wrap {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-content {
+  display: inline-flex;
+  animation: ticker-scroll 30s linear infinite;
+  white-space: nowrap;
+  padding-left: 100%;
+}
+
+@keyframes ticker-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-wrap:hover .ticker-content {
+  animation-play-state: paused;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SCROLL REVEAL ANIMATION
+══════════════════════════════════════════════════════════════════ */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   WISHLIST BUTTON ACTIVE STATE
+══════════════════════════════════════════════════════════════════ */
+.wishlist-btn.active svg {
+  fill: #ef4444;
+  stroke: #ef4444;
+  color: #ef4444;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ZOOM IMAGE
+══════════════════════════════════════════════════════════════════ */
+.zoom-image {
+  transition: transform 0.4s ease;
+  cursor: zoom-in;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HERO VIDEO FALLBACK
+══════════════════════════════════════════════════════════════════ */
+section video[poster] {
+  object-fit: cover;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PROSE OVERRIDES (product description)
+══════════════════════════════════════════════════════════════════ */
+.prose p { margin-bottom: 1em; line-height: 1.75; }
+
+/* ══════════════════════════════════════════════════════════════════
+   RESPONSIVE TWEAKS
+══════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .fab {
+    width: 48px;
+    height: 48px;
+  }
+
+  .fab svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CONTACT PAGE UTILITIES
+══════════════════════════════════════════════════════════════════ */
+.contact-label {
+  @apply block text-xs font-semibold text-gray-500 dark:text-gray-400
+         uppercase tracking-wide mb-1.5;
+}
+
+.contact-input {
+  @apply w-full pr-4 py-3 text-sm rounded-xl
+         border border-gray-200 dark:border-gray-700
+         bg-gray-50 dark:bg-gray-800
+         text-gray-900 dark:text-white
+         placeholder-gray-400 dark:placeholder-gray-500
+         focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-transparent
+         transition-all duration-200;
+}
+
+.contact-input-error {
+  @apply border-red-400 bg-red-50 dark:bg-red-900/10
+         focus:ring-red-400;
+}
+
+.contact-error {
+  @apply mt-1.5 text-xs text-red-500 flex items-center gap-1;
+}
+.contact-error::before { content: "⚠ "; }
+
+.input-icon {
+  @apply absolute left-3.5 top-1/2 -translate-y-1/2
+         text-gray-400 pointer-events-none;
+}
+
+.contact-info-card {
+  @apply flex items-center gap-4 p-4 rounded-2xl
+         bg-white dark:bg-gray-900
+         border border-gray-100 dark:border-gray-800
+         shadow-sm transition-all duration-300;
+}
+
+.contact-info-icon {
+  @apply w-11 h-11 rounded-xl flex items-center justify-center
+         flex-shrink-0 transition-transform duration-200;
+}
+
+.contact-info-label {
+  @apply text-xs font-semibold text-gray-400 dark:text-gray-500
+         uppercase tracking-wide mb-0.5;
+}
+
+.contact-info-value {
+  @apply text-sm font-semibold text-gray-900 dark:text-white;
+}
+
+/* Print: hide nav, fab, modals */
+@media print {
+  #navbar, .fab, #quick-view-modal, #wishlist-drawer { display: none !important; }
+}
